@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopKart — Modern Online Shopping</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+            accent: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling and subtle custom scrollbars */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    /* Custom scrollbar for cart drawer */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    /* Product card hover lift */
+    .product-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    }
+    /* Hide scrollbar on horizontal category bar on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Badge pop animation */
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.35); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop {
+      animation: badgePop 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP PROMO BAR ==================== -->
+  <div class="bg-brand-900 text-indigo-100 text-xs sm:text-sm py-2 px-4 text-center font-medium">
+    <span><i class="fa-solid fa-truck-fast text-accent-400 mr-1.5"></i> Free Express Delivery across India on orders above <strong class="text-white">₹999</strong></span>
+    <span class="hidden sm:inline mx-2 text-indigo-400">|</span>
+    <span class="hidden sm:inline">Use code <strong class="text-accent-400">FESTIVE20</strong> at checkout</span>
+  </div>
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
+
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-2.5 shrink-0 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-brand-900 flex items-center justify-center text-white shadow-md shadow-brand-600/20 group-hover:scale-105 transition-transform">
+            <i class="fa-solid fa-bag-shopping text-lg"></i>
+          </div>
+          <div class="flex flex-col leading-tight">
+            <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+              Shop<span class="text-brand-600">Kart</span>
+            </span>
+            <span class="text-[10px] font-semibold uppercase tracking-widest text-accent-500 hidden sm:block">Smart Shopping</span>
+          </div>
+        </a>
+
+        <!-- Desktop Search Bar -->
+        <div class="hidden md:flex flex-1 max-w-xl relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input
+            id="searchInputDesktop"
+            type="text"
+            placeholder="Search headphones, watches, sneakers, lamps..."
+            class="w-full pl-11 pr-10 py-2.5 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-brand-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all focus:ring-4 focus:ring-brand-500/10"
+          />
+          <button
+            id="clearSearchDesktop"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+            aria-label="Clear search"
+          >
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <!-- Header Right Actions -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Cart Button -->
+          <button
+            id="openCartBtn"
+            class="relative flex items-center gap-2.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-sm transition-colors cursor-pointer"
+            aria-label="Open Shopping Cart"
+          >
+            <i class="fa-solid fa-cart-shopping text-base"></i>
+            <span class="hidden sm:inline">Cart</span>
+            <span
+              id="cartCountBadge"
+              class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-accent-500 text-white text-xs font-bold flex items-center justify-center shadow-sm"
+            >0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="pb-3 md:hidden relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input
+          id="searchInputMobile"
+          type="text"
+          placeholder="Search products..."
+          class="w-full pl-10 pr-9 py-2 bg-slate-100 focus:bg-white border border-transparent focus:border-brand-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+        />
+        <button
+          id="clearSearchMobile"
+          class="hidden absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 p-1"
+          aria-label="Clear search"
+        >
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Category Navigation Bar -->
+    <nav class="border-t border-slate-100 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="categoryNav" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1">
+
+    <!-- HERO BANNER -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-700 to-indigo-600 text-white shadow-xl">
+        <!-- Decorative Background Shapes -->
+        <div class="absolute -top-24 -right-24 w-72 h-72 bg-accent-500/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-80 h-80 bg-indigo-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-8 sm:p-12 lg:p-14">
+          <!-- Hero Left Copy -->
+          <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-xs sm:text-sm font-semibold">
+              <span class="px-2 py-0.5 rounded-full bg-accent-500 text-white text-[11px] font-bold uppercase tracking-wide">Flat 40% Off</span>
+              <span class="text-indigo-100">Grand Season Sale is Live!</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+              Upgrade Your Everyday <br class="hidden sm:inline" />
+              with <span class="text-accent-400">Premium Finds</span>
+            </h1>
+
+            <p class="text-indigo-100 text-sm sm:text-base max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Discover curated electronics, stylish fashion, smart home essentials, and modern accessories—all at unbeatable Indian prices with fast doorstep delivery.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <a
+                href="#productsSection"
+                class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm sm:text-base shadow-lg shadow-accent-500/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              >
+                Shop Now <i class="fa-solid fa-arrow-right"></i>
+              </a>
+              <button
+                onclick="setCategory('Electronics'); document.getElementById('productsSection').scrollIntoView({behavior:'smooth'});"
+                class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm sm:text-base backdrop-blur-sm transition-all cursor-pointer"
+              >
+                Explore Tech Deals
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Right Visual Cards -->
+          <div class="lg:col-span-5 hidden sm:flex items-center justify-center">
+            <div class="grid grid-cols-2 gap-4 w-full max-w-sm">
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 flex flex-col items-center text-center transform -rotate-2 hover:rotate-0 transition-transform">
+                <div class="w-14 h-14 rounded-2xl bg-indigo-500/40 flex items-center justify-center text-2xl mb-3">
+                  <i class="fa-solid fa-headphones"></i>
+                </div>
+                <span class="font-bold text-sm">Audio Gear</span>
+                <span class="text-xs text-accent-400 font-semibold mt-0.5">Up to 45% Off</span>
+              </div>
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 flex flex-col items-center text-center transform rotate-3 translate-y-4 hover:rotate-0 transition-transform">
+                <div class="w-14 h-14 rounded-2xl bg-accent-500/30 flex items-center justify-center text-2xl mb-3">
+                  <i class="fa-solid fa-clock"></i>
+                </div>
+                <span class="font-bold text-sm">Smartwatches</span>
+                <span class="text-xs text-accent-400 font-semibold mt-0.5">Starting ₹1,999</span>
+              </div>
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 flex flex-col items-center text-center transform rotate-2 hover:rotate-0 transition-transform">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/30 flex items-center justify-center text-2xl mb-3">
+                  <i class="fa-solid fa-couch"></i>
+                </div>
+                <span class="font-bold text-sm">Home Decor</span>
+                <span class="text-xs text-accent-400 font-semibold mt-0.5">New Arrivals</span>
+              </div>
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 flex flex-col items-center text-center transform -rotate-2 translate-y-4 hover:rotate-0 transition-transform">
+                <div class="w-14 h-14 rounded-2xl bg-pink-500/30 flex items-center justify-center text-2xl mb-3">
+                  <i class="fa-solid fa-shoe-prints"></i>
+                </div>
+                <span class="font-bold text-sm">Fashion</span>
+                <span class="text-xs text-accent-400 font-semibold mt-0.5">Min. 30% Off</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST BADGES -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-truck-fast"></i>
+          </div>
+          <div>
+            <p class="font-bold text-sm text-slate-900">Free Shipping</p>
+            <p class="text-xs text-slate-500">On orders above ₹999</p>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <p class="font-bold text-sm text-slate-900">100% Authentic</p>
+            <p class="text-xs text-slate-500">Verified brand warranty</p>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-orange-50 text-accent-500 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-rotate-left"></i>
+          </div>
+          <div>
+            <p class="font-bold text-sm text-slate-900">Easy Returns</p>
+            <p class="text-xs text-slate-500">7-day replacement policy</p>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-center gap-3.5 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div>
+            <p class="font-bold text-sm text-slate-900">24/7 Support</p>
+            <p class="text-xs text-slate-500">Instant help anytime</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT SECTION -->
+    <section id="productsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" id="sectionTitle">
+            All Products
+          </h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Showing <span id="productCount" class="font-semibold text-slate-800">12</span> curated items
+          </p>
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Sort:</label>
+          <select
+            id="sortSelect"
+            class="px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 cursor-pointer"
+          >
+            <option value="featured">Featured</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+        <!-- Products rendered dynamically via JS -->
+      </div>
+
+      <!-- Empty State (Shown when search yields no results) -->
+      <div id="emptyState" class="hidden flex-col items-center justify-center py-20 px-4 text-center bg-white rounded-3xl border border-dashed border-slate-300 mt-4">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-4">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">No matching products found</h3>
+        <p class="text-sm text-slate-500 mt-1 max-w-sm">Try searching with a different keyword or reset the category filter to browse all items.</p>
+        <button
+          onclick="resetFilters()"
+          class="mt-5 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold transition-colors cursor-pointer"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-slate-900 text-slate-300 pt-14 pb-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
+        <!-- Brand Info -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white">
+              <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+            <span class="text-xl font-extrabold text-white">Shop<span class="text-brand-400">Kart</span></span>
+          </div>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            Your trusted destination for everyday tech, fashion, home essentials, and lifestyle accessories across India.
+          </p>
+          <div class="flex items-center gap-3 pt-1">
+            <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors" aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors" aria-label="Twitter">
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-300 hover:text-white flex items-center justify-center transition-colors" aria-label="YouTube">
+              <i class="fa-brands fa-youtube"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Quick Links</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#productsSection" onclick="setCategory('All')" class="hover:text-white transition-colors">All Products</a></li>
+            <li><a href="#productsSection" onclick="setCategory('Electronics')" class="hover:text-white transition-colors">Electronics</a></li>
+            <li><a href="#productsSection" onclick="setCategory('Fashion')" class="hover:text-white transition-colors">Fashion</a></li>
+            <li><a href="#productsSection" onclick="setCategory('Home')" class="hover:text-white transition-colors">Home & Living</a></li>
+            <li><a href="#productsSection" onclick="setCategory('Accessories')" class="hover:text-white transition-colors">Accessories</a></li>
+          </ul>
+        </div>
+
+        <!-- Customer Care -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Customer Care</h4>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#" class="hover:text-white transition-colors">Track Your Order</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Returns & Refunds</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Shipping Information</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Privacy Policy</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Terms of Service</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter -->
+        <div>
+          <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Get Exclusive Deals</h4>
+          <p class="text-sm text-slate-400 mb-3">Subscribe to receive flash sale alerts and a ₹200 welcome coupon.</p>
+          <form id="newsletterForm" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="newsletterEmail"
+              type="email"
+              required
+              placeholder="Enter your email"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 outline-none focus:border-brand-500"
+            />
+            <button
+              type="submit"
+              class="px-4 py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-semibold text-sm transition-colors shrink-0 cursor-pointer"
+            >
+              Join
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>© 2026 ShopKart. All rights reserved.</p>
+        <div class="flex items-center gap-3 text-slate-400 text-base">
+          <i class="fa-brands fa-cc-visa"></i>
+          <i class="fa-brands fa-cc-mastercard"></i>
+          <i class="fa-solid fa-mobile-screen-button" title="UPI Supported"></i>
+          <span class="text-xs font-semibold text-slate-400">UPI / COD</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDING CART DRAWER ==================== -->
+  <div id="cartOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <aside
+    id="cartDrawer"
+    class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 flex flex-col transform translate-x-full transition-transform duration-300 ease-out"
+    aria-label="Shopping Cart"
+  >
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-bag-shopping text-brand-600 text-lg"></i>
+        <h2 class="text-lg font-extrabold text-slate-900">Your Cart</h2>
+        <span id="drawerItemCount" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">0 items</span>
+      </div>
+      <button
+        id="closeCartBtn"
+        class="w-9 h-9 rounded-xl hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+        aria-label="Close Cart"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress Bar -->
+    <div class="px-6 py-3 bg-indigo-50/70 border-b border-indigo-100">
+      <p id="shippingMessage" class="text-xs font-semibold text-brand-900 mb-1.5">
+        Add ₹999 more to unlock FREE delivery!
+      </p>
+      <div class="w-full h-2 bg-indigo-200/60 rounded-full overflow-hidden">
+        <div id="shippingBar" class="h-full bg-gradient-to-r from-brand-500 to-accent-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <!-- Cart Items List -->
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-4">
+      <!-- Dynamic cart items go here -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-6 border-t border-slate-200 bg-slate-50 space-y-3">
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>Subtotal</span>
+        <span id="cartSubtotal" class="font-semibold text-slate-900">₹0</span>
+      </div>
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <span>Shipping</span>
+        <span id="cartShipping" class="font-semibold text-emerald-600">FREE</span>
+      </div>
+      <div class="pt-2 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-base font-bold text-slate-900">Total</span>
+        <span id="cartTotal" class="text-xl font-extrabold text-brand-700">₹0</span>
+      </div>
+      <button
+        id="checkoutBtn"
+        disabled
+        class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-brand-600/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+      >
+        Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== PRODUCT QUICK VIEW MODAL ==================== -->
+  <div id="quickViewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative animate-[slideUpFade_0.25s_ease]">
+      <button
+        onclick="closeQuickView()"
+        class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-slate-100 text-slate-600 flex items-center justify-center shadow-md cursor-pointer"
+        aria-label="Close Quick View"
+      >
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div id="quickViewContent" class="grid grid-cols-1 sm:grid-cols-2">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT MODAL ==================== -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto custom-scroll shadow-2xl relative">
+      <!-- Checkout Form View -->
+      <div id="checkoutFormView" class="p-6 sm:p-8">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Checkout</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Complete your order details below</p>
+          </div>
+          <button
+            onclick="closeCheckout()"
+            class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <form id="checkoutForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+            <input
+              type="text"
+              id="custName"
+              required
+              placeholder="e.g., Rahul Sharma"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 text-sm outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
+            <input
+              type="tel"
+              id="custPhone"
+              required
+              pattern="[0-9]{10}"
+              placeholder="10-digit mobile number"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 text-sm outline-none"
+            />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Delivery Address</label>
+            <textarea
+              id="custAddress"
+              rows="2"
+              required
+              placeholder="House/Flat No., Street, City, Pincode"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 text-sm outline-none resize-none"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Payment Method</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="payment" value="UPI" checked class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50 text-center transition-all">
+                  <i class="fa-solid fa-mobile-screen-button text-brand-600 text-base mb-1 block"></i>
+                  <span class="text-xs font-bold text-slate-800">UPI</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payment" value="Card" class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50 text-center transition-all">
+                  <i class="fa-regular fa-credit-card text-brand-600 text-base mb-1 block"></i>
+                  <span class="text-xs font-bold text-slate-800">Card</span>
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="payment" value="COD" class="peer sr-only" />
+                <div class="p-3 rounded-xl border border-slate-200 peer-checked:border-brand-600 peer-checked:bg-brand-50 text-center transition-all">
+                  <i class="fa-solid fa-money-bill-wave text-brand-600 text-base mb-1 block"></i>
+                  <span class="text-xs font-bold text-slate-800">COD</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Order Summary Strip -->
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-500 font-medium">Amount Payable</p>
+              <p class="text-lg font-extrabold text-brand-700" id="checkoutTotalAmount">₹0</p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">Secure Checkout</span>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-sm shadow-lg shadow-accent-500/25 transition-all cursor-pointer"
+          >
+            Place Order Now
+          </button>
+        </form>
+      </div>
+
+      <!-- Order Confirmation View -->
+      <div id="orderConfirmationView" class="hidden p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-4">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Order Confirmed!</h2>
+        <p class="text-sm text-slate-500 mt-2">
+          Thank you for shopping with ShopKart, <span id="confirmedName" class="font-semibold text-slate-800"></span>!
+        </p>
+
+        <div class="my-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2 text-sm">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Order ID</span>
+            <span id="confirmedOrderId" class="font-bold text-brand-700"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Payment Mode</span>
+            <span id="confirmedPayment" class="font-semibold text-slate-800"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Estimated Delivery</span>
+            <span class="font-semibold text-emerald-600">2–4 Business Days</span>
+          </div>
+        </div>
+
+        <button
+          onclick="finishOrder()"
+          class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-colors cursor-pointer"
+        >
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // 1. PRODUCT CATALOG (12 Diverse Items with Clean Gradient Visuals + Icons)
+    const PRODUCTS = [
+      {
+        id: 1,
+        title: "Sony WH-1000XM5 Wireless Noise-Canceling Headphones",
+        category: "Electronics",
+        price: 18999,
+        originalPrice: 29990,
+        rating: 4.8,
+        reviews: 1248,
+        icon: "fa-headphones",
+        gradient: "from-indigo-500 via-blue-600 to-slate-800",
+        description: "Industry-leading noise cancellation with dual processors, 30-hour battery life, and ultra-comfortable lightweight design for crystal-clear audio."
+      },
+      {
+        id: 2,
+        title: "Apex AMOLED Smartwatch with Bluetooth Calling",
+        category: "Electronics",
+        price: 2999,
+        originalPrice: 6999,
+        rating: 4.5,
+        reviews: 892,
+        icon: "fa-clock",
+        gradient: "from-slate-800 via-indigo-900 to-violet-700",
+        description: "Vibrant 1.96\" AMOLED display, SpO2 & heart-rate monitoring, 100+ sports modes, and IP68 water resistance."
+      },
+      {
+        id: 3,
+        title: "ProBeat Portable Bluetooth Speaker (20W)",
+        category: "Electronics",
+        price: 1799,
+        originalPrice: 3499,
+        rating: 4.4,
+        reviews: 540,
+        icon: "fa-volume-high",
+        gradient: "from-cyan-500 via-blue-600 to-indigo-700",
+        description: "Deep bass stereo sound packed in a rugged splash-proof body. Enjoy up to 14 hours of nonstop music playback."
+      },
+      {
+        id: 4,
+        title: "UrbanStride Knit Running Sneakers",
+        category: "Fashion",
+        price: 2199,
+        originalPrice: 4499,
+        rating: 4.6,
+        reviews: 673,
+        icon: "fa-shoe-prints",
+        gradient: "from-orange-400 via-rose-500 to-pink-600",
+        description: "Breathable engineered mesh upper paired with responsive foam cushioning for all-day comfort and street style."
+      },
+      {
+        id: 5,
+        title: "Classic Indigo Slim-Fit Denim Jacket",
+        category: "Fashion",
+        price: 1649,
+        originalPrice: 2999,
+        rating: 4.3,
+        reviews: 412,
+        icon: "fa-shirt",
+        gradient: "from-blue-600 via-indigo-700 to-slate-900",
+        description: "100% cotton washed denim jacket featuring metallic buttons, dual chest pockets, and a versatile modern cut."
+      },
+      {
+        id: 6,
+        title: "Minimalist Oversized Cotton Hoodie",
+        category: "Fashion",
+        price: 1299,
+        originalPrice: 2499,
+        rating: 4.7,
+        reviews: 930,
+        icon: "fa-vest-patches",
+        gradient: "from-emerald-500 via-teal-600 to-cyan-700",
+        description: "Heavyweight 320 GSM brushed fleece hoodie designed for warmth, durability, and effortless relaxed styling."
+      },
+      {
+        id: 7,
+        title: "Nordic Ceramic LED Table Lamp",
+        category: "Home",
+        price: 1499,
+        originalPrice: 2799,
+        rating: 4.6,
+        reviews: 328,
+        icon: "fa-lightbulb",
+        gradient: "from-amber-400 via-orange-500 to-red-500",
+        description: "Warm ambient glow with 3-level touch dimming and a textured matte ceramic base to elevate any bedroom or desk."
+      },
+      {
+        id: 8,
+        title: "BrewMaster 600ml French Press Coffee Maker",
+        category: "Home",
+        price: 949,
+        originalPrice: 1699,
+        rating: 4.8,
+        reviews: 1120,
+        icon: "fa-mug-hot",
+        gradient: "from-amber-700 via-orange-800 to-stone-900",
+        description: "Borosilicate heat-resistant glass carafe with a triple-layer stainless steel filter for rich, aromatic café-style coffee."
+      },
+      {
+        id: 9,
+        title: "AeroMist Ultrasonic Essential Oil Diffuser",
+        category: "Home",
+        price: 1199,
+        originalPrice: 2199,
+        rating: 4.5,
+        reviews: 415,
+        icon: "fa-wind",
+        gradient: "from-teal-400 via-emerald-500 to-green-700",
+        description: "Whisper-quiet aromatherapy humidifier with 7 soothing LED mood lights and automatic shut-off protection."
+      },
+      {
+        id: 10,
+        title: "LeatherTech Anti-Theft Laptop Backpack",
+        category: "Accessories",
+        price: 1899,
+        originalPrice: 3999,
+        rating: 4.7,
+        reviews: 760,
+        icon: "fa-briefcase",
+        gradient: "from-slate-700 via-slate-800 to-zinc-900",
+        description: "Water-resistant commuter backpack fitting up to 16\" laptops, complete with USB charging port and padded straps."
+      },
+      {
+        id: 11,
+        title: "Polarized Aviator UV400 Sunglasses",
+        category: "Accessories",
+        price: 799,
+        originalPrice: 1999,
+        rating: 4.4,
+        reviews: 520,
+        icon: "fa-glasses",
+        gradient: "from-violet-500 via-purple-600 to-indigo-800",
+        description: "Lightweight alloy frame with glare-free polarized lenses offering complete UVA/UVB eye protection."
+      },
+      {
+        id: 12,
+        title: "MagSnap 10000mAh Fast Charging Power Bank",
+        category: "Accessories",
+        price: 1599,
+        originalPrice: 2999,
+        rating: 4.6,
+        reviews: 642,
+        icon: "fa-battery-full",
+        gradient: "from-fuchsia-500 via-pink-600 to-rose-700",
+        description: "20W Power Delivery fast charging in a pocket-slim aluminum body with LED battery level indicator."
+      }
+    ];
+
+    const CATEGORIES = ["All", "Electronics", "Fashion", "Home", "Accessories"];
+    const FREE_SHIPPING_THRESHOLD = 999;
+
+    // 2. APP STATE
+    let activeCategory = "All";
+    let searchQuery = "";
+    let sortBy = "featured";
+    let cart = JSON.parse(localStorage.getItem("shopkart_cart") || "[]");
+
+    // 3. UTILITY FUNCTIONS
+    const formatINR = (num) => "₹" + num.toLocaleString("en-IN");
+
+    const getDiscount = (price, original) => Math.round(((original - price) / original) * 100);
+
+    const renderStars = (rating) => {
+      const full = Math.floor(rating);
+      const half = rating % 1 >= 0.4;
+      let html = "";
+      for (let i = 0; i < full; i++) html += '<i class="fa-solid fa-star text-amber-400"></i>';
+      if (half) html += '<i class="fa-solid fa-star-half-stroke text-amber-400"></i>';
+      const empty = 5 - full - (half ? 1 : 0);
+      for (let i = 0; i < empty; i++) html += '<i class="fa-regular fa-star text-slate-300"></i>';
+      return html;
+    };
+
+    const saveCart = () => {
+      localStorage.setItem("shopkart_cart", JSON.stringify(cart));
+    };
+
+    // 4. RENDER CATEGORIES
+    const renderCategories = () => {
+      const nav = document.getElementById("categoryNav");
+      nav.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = cat === activeCategory;
+        return `
+          <button
+            onclick="setCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              isActive
+                ? "bg-brand-600 text-white shadow-sm shadow-brand-600/25"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join("");
+    };
+
+    const setCategory = (cat) => {
+      activeCategory = cat;
+      document.getElementById("sectionTitle").textContent = cat === "All" ? "All Products" : cat;
+      renderCategories();
+      renderProducts();
+    };
+
+    const resetFilters = () => {
+      activeCategory = "All";
+      searchQuery = "";
+      sortBy = "featured";
+      document.getElementById("searchInputDesktop").value = "";
+      document.getElementById("searchInputMobile").value = "";
+      document.getElementById("clearSearchDesktop").classList.add("hidden");
+      document.getElementById("clearSearchMobile").classList.add("hidden");
+      document.getElementById("sortSelect").value = "featured";
+      setCategory("All");
+    };
+
+    // 5. RENDER PRODUCTS
+    const renderProducts = () => {
+      const grid = document.getElementById("productGrid");
+      const empty = document.getElementById("emptyState");
+
+      let filtered = PRODUCTS.filter((p) => {
+        const matchesCat = activeCategory === "All" || p.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      if (sortBy === "priceLow") filtered.sort((a, b) => a.price - b.price);
+      if (sortBy === "priceHigh") filtered.sort((a, b) => b.price - a.price);
+      if (sortBy === "rating") filtered.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById("productCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        empty.classList.add("flex");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      empty.classList.remove("flex");
+
+      grid.innerHTML = filtered.map((p) => {
+        const discount = getDiscount(p.price, p.originalPrice);
+        return `
+          <article class="product-card bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col">
+            <!-- Styled Product Visual -->
+            <div
+              onclick="openQuickView(${p.id})"
+              class="relative h-48 bg-gradient-to-br ${p.gradient} flex items-center justify-center cursor-pointer group overflow-hidden"
+            >
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-accent-500 text-white text-[11px] font-bold shadow-sm">
+                ${discount}% OFF
+              </span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-[11px] font-semibold">
+                ${p.category}
+              </span>
+              <i class="fa-solid ${p.icon} text-white/90 text-6xl group-hover:scale-110 transition-transform duration-300 drop-shadow-lg"></i>
+              <div class="absolute inset-x-0 bottom-0 py-2 bg-slate-900/40 backdrop-blur-sm text-white text-xs font-semibold text-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <i class="fa-regular fa-eye mr-1"></i> Quick View
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 flex-1 flex flex-col">
+              <div class="flex items-center gap-1.5 text-xs mb-1.5">
+                <div class="flex items-center gap-0.5">${renderStars(p.rating)}</div>
+                <span class="font-semibold text-slate-700">${p.rating}</span>
+                <span class="text-slate-400">(${p.reviews.toLocaleString("en-IN")})</span>
+              </div>
+
+              <h3
+                onclick="openQuickView(${p.id})"
+                class="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug line-clamp-2 hover:text-brand-600 transition-colors cursor-pointer mb-3"
+              >
+                ${p.title}
+              </h3>
+
+              <div class="mt-auto">
+                <div class="flex items-baseline gap-2 mb-3">
+                  <span class="text-lg font-extrabold text-slate-900">${formatINR(p.price)}</span>
+                  <span class="text-xs text-slate-400 line-through">${formatINR(p.originalPrice)}</span>
+                </div>
+
+                <button
+                  onclick="addToCart(${p.id})"
+                  class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm shadow-brand-600/20"
+                >
+                  <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    };
+
+    // 6. CART LOGIC
+    const addToCart = (productId) => {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      saveCart();
+      updateCartUI();
+
+      // Badge animation
+      const badge = document.getElementById("cartCountBadge");
+      badge.classList.remove("badge-pop");
+      void badge.offsetWidth;
+      badge.classList.add("badge-pop");
+
+      showToast(`Added "${product.title.slice(0, 26)}..." to cart`);
+    };
+
+    const updateQty = (productId, delta) => {
+      const item = cart.find((i) => i.id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter((i) => i.id !== productId);
+      }
+
+      saveCart();
+      updateCartUI();
+    };
+
+    const removeFromCart = (productId) => {
+      cart = cart.filter((i) => i.id !== productId);
+      saveCart();
+      updateCartUI();
+    };
+
+    const updateCartUI = () => {
+      const totalItems = cart.reduce((sum, i) => sum + i.qty, 0);
+      const subtotal = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 79;
+      const total = subtotal + shipping;
+
+      document.getElementById("cartCountBadge").textContent = totalItems;
+      document.getElementById("drawerItemCount").textContent = `${totalItems} ${totalItems === 1 ? "item" : "items"}`;
+      document.getElementById("cartSubtotal").textContent = formatINR(subtotal);
+      document.getElementById("cartShipping").textContent = shipping === 0 ? "FREE" : formatINR(shipping);
+      document.getElementById("cartShipping").className = shipping === 0 ? "font-semibold text-emerald-600" : "font-semibold text-slate-800";
+      document.getElementById("cartTotal").textContent = formatINR(total);
+      document.getElementById("checkoutTotalAmount").textContent = formatINR(total);
+
+      // Free shipping progress bar
+      const shipMsg = document.getElementById("shippingMessage");
+      const shipBar = document.getElementById("shippingBar");
+      if (subtotal >= FREE_SHIPPING_THRESHOLD) {
+        shipMsg.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Yay! You unlocked <strong>FREE Express Delivery!</strong>';
+        shipBar.style.width = "100%";
+      } else {
+        const remaining = FREE_SHIPPING_THRESHOLD - subtotal;
+        const pct = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+        shipMsg.innerHTML = `Add <strong>${formatINR(remaining)}</strong> more for <strong>FREE Delivery</strong>`;
+        shipBar.style.width = `${pct}%`;
+      }
+
+      const checkoutBtn = document.getElementById("checkoutBtn");
+      checkoutBtn.disabled = cart.length === 0;
+
+      // Render items
+      const container = document.getElementById("cartItemsContainer");
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-4">
+              <i class="fa-solid fa-cart-shopping"></i>
+            </div>
+            <h3 class="font-bold text-slate-900">Your cart is empty</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-[220px]">Looks like you haven't added anything yet. Start exploring our deals!</p>
+            <button
+              onclick="toggleCart(false)"
+              class="mt-5 px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 cursor-pointer"
+            >
+              Browse Products
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map((item) => `
+        <div class="flex gap-3.5 p-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div class="w-16 h-16 rounded-xl bg-gradient-to-br ${item.gradient} flex items-center justify-center text-white text-xl shrink-0">
+            <i class="fa-solid ${item.icon}"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-bold text-slate-900 truncate">${item.title}</h4>
+            <p class="text-xs text-brand-700 font-extrabold mt-0.5">${formatINR(item.price)}</p>
+            <div class="flex items-center justify-between mt-2.5">
+              <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50">
+                <button
+                  onclick="updateQty(${item.id}, -1)"
+                  class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-brand-600 cursor-pointer"
+                  aria-label="Decrease quantity"
+                >
+                  <i class="fa-solid fa-minus text-[10px]"></i>
+                </button>
+                <span class="w-7 text-center text-xs font-bold text-slate-900">${item.qty}</span>
+                <button
+                  onclick="updateQty(${item.id}, 1)"
+                  class="w-7 h-7 flex items-center justify-center text-slate-600 hover:text-brand-600 cursor-pointer"
+                  aria-label="Increase quantity"
+                >
+                  <i class="fa-solid fa-plus text-[10px]"></i>
+                </button>
+              </div>
+              <button
+                onclick="removeFromCart(${item.id})"
+                class="text-xs text-slate-400 hover:text-rose-500 font-medium transition-colors cursor-pointer"
+                aria-label="Remove item"
+              >
+                <i class="fa-regular fa-trash-can mr-1"></i>Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // 7. CART DRAWER TOGGLE
+    const toggleCart = (open) => {
+      const overlay = document.getElementById("cartOverlay");
+      const drawer = document.getElementById("cartDrawer");
+      if (open) {
+        overlay.classList.remove("opacity-0", "pointer-events-none");
+        drawer.classList.remove("translate-x-full");
+        document.body.style.overflow = "hidden";
+      } else {
+        overlay.classList.add("opacity-0", "pointer-events-none");
+        drawer.classList.add("translate-x-full");
+        document.body.style.overflow = "";
+      }
+    };
+
+    // 8. QUICK VIEW MODAL
+    const openQuickView = (productId) => {
+      const p = PRODUCTS.find((item) => item.id === productId);
+      if (!p) return;
+      const discount = getDiscount(p.price, p.originalPrice);
+
+      document.getElementById("quickViewContent").innerHTML = `
+        <div class="bg-gradient-to-br ${p.gradient} flex items-center justify-center p-12 min-h-[240px] relative">
+          <span class="absolute top-4 left-4 px-2.5 py-1 rounded-full bg-accent-500 text-white text-xs font-bold">${discount}% OFF</span>
+          <i class="fa-solid ${p.icon} text-white text-7xl drop-shadow-xl"></i>
+        </div>
+        <div class="p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">${p.category}</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-1 leading-snug">${p.title}</h3>
+            <div class="flex items-center gap-1.5 text-xs mt-2">
+              <div class="flex items-center gap-0.5">${renderStars(p.rating)}</div>
+              <span class="font-bold text-slate-700">${p.rating}</span>
+              <span class="text-slate-400">(${p.reviews.toLocaleString("en-IN")} reviews)</span>
+            </div>
+            <p class="text-sm text-slate-600 leading-relaxed mt-4">${p.description}</p>
+            <div class="flex items-baseline gap-2.5 mt-5">
+              <span class="text-2xl font-extrabold text-slate-900">${formatINR(p.price)}</span>
+              <span class="text-sm text-slate-400 line-through">${formatINR(p.originalPrice)}</span>
+            </div>
+          </div>
+          <div class="mt-6 flex gap-2.5">
+            <button
+              onclick="addToCart(${p.id}); closeQuickView();"
+              class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-cart-plus"></i> Add to Cart
+            </button>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById("quickViewModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    const closeQuickView = () => {
+      const modal = document.getElementById("quickViewModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    // 9. CHECKOUT MODAL
+    const openCheckout = () => {
+      toggleCart(false);
+      document.getElementById("checkoutFormView").classList.remove("hidden");
+      document.getElementById("orderConfirmationView").classList.add("hidden");
+      const modal = document.getElementById("checkoutModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    const closeCheckout = () => {
+      const modal = document.getElementById("checkoutModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    const finishOrder = () => {
+      closeCheckout();
+      cart = [];
+      saveCart();
+      updateCartUI();
+      document.getElementById("checkoutForm").reset();
+    };
+
+    // 10. TOAST NOTIFICATIONS
+    const showToast = (message) => {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-xl border border-slate-700 max-w-xs";
+      toast.innerHTML = `
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span class="leading-tight">${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        toast.style.transition = "all 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 2600);
+    };
+
+    // 11. EVENT LISTENERS
+    document.getElementById("openCartBtn").addEventListener("click", () => toggleCart(true));
+    document.getElementById("closeCartBtn").addEventListener("click", () => toggleCart(false));
+    document.getElementById("cartOverlay").addEventListener("click", () => toggleCart(false));
+    document.getElementById("checkoutBtn").addEventListener("click", openCheckout);
+
+    document.getElementById("quickViewModal").addEventListener("click", (e) => {
+      if (e.target.id === "quickViewModal") closeQuickView();
+    });
+    document.getElementById("checkoutModal").addEventListener("click", (e) => {
+      if (e.target.id === "checkoutModal") closeCheckout();
+    });
+
+    // Sync desktop & mobile search inputs
+    const handleSearch = (val) => {
+      searchQuery = val;
+      document.getElementById("searchInputDesktop").value = val;
+      document.getElementById("searchInputMobile").value = val;
+      document.getElementById("clearSearchDesktop").classList.toggle("hidden", !val);
+      document.getElementById("clearSearchMobile").classList.toggle("hidden", !val);
+      renderProducts();
+    };
+
+    document.getElementById("searchInputDesktop").addEventListener("input", (e) => handleSearch(e.target.value));
+    document.getElementById("searchInputMobile").addEventListener("input", (e) => handleSearch(e.target.value));
+    document.getElementById("clearSearchDesktop").addEventListener("click", () => handleSearch(""));
+    document.getElementById("clearSearchMobile").addEventListener("click", () => handleSearch(""));
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      sortBy = e.target.value;
+      renderProducts();
+    });
+
+    // Checkout submission
+    document.getElementById("checkoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+      const orderId = "SK-" + Math.floor(100000 + Math.random() * 900000);
+
+      document.getElementById("confirmedName").textContent = name;
+      document.getElementById("confirmedOrderId").textContent = orderId;
+      document.getElementById("confirmedPayment").textContent = payment;
+
+      document.getElementById("checkoutFormView").classList.add("hidden");
+      document.getElementById("orderConfirmationView").classList.remove("hidden");
+    });
+
+    // Newsletter signup
+    document.getElementById("newsletterForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById("newsletterEmail");
+      showToast(`Subscribed ${emailInput.value} for deals!`);
+      emailInput.value = "";
+    });
+
+    // Close modals with Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        toggleCart(false);
+        closeQuickView();
+        closeCheckout();
+      }
+    });
+
+    // 12. INITIALIZE
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
